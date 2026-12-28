@@ -1,0 +1,17 @@
+
+{
+  "name": "zawi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZAWI African Entertainment App",
+  "scripts": {
+    "android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/android": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}
