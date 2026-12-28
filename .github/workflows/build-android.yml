@@ -1,4 +1,3 @@
-
 name: Build ZAWI Android APK
 
 on:
@@ -22,13 +21,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install dependencies
         run: npm install
@@ -37,18 +38,21 @@ jobs:
         run: |
           mkdir -p www
           rsync -a \
-            --exclude '/.git/' \
-            --exclude '/.github/' \
-            --exclude '/node_modules/' \
-            --exclude '/android/' \
-            --exclude '/www/' \
-            --exclude '/package.json' \
-            --exclude '/package-lock.json' \
-            --exclude '/capacitor.config.json' \
+            --exclude '.git/' \
+            --exclude '.github/' \
+            --exclude 'node_modules/' \
+            --exclude 'android/' \
+            --exclude 'www/' \
+            --exclude 'package.json' \
+            --exclude 'package-lock.json' \
+            --exclude 'capacitor.config.json' \
             ./ www/
 
       - name: Create Android project
-        run: npx cap add android
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
 
       - name: Sync Capacitor
         run: npx cap sync android
