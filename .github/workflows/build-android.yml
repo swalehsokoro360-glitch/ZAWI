@@ -27,6 +27,7 @@ jobs:
 
       - name: Install Capacitor
         run: npm install
+
       - name: Add Android
         run: |
           npx cap add android
@@ -34,13 +35,39 @@ jobs:
 
       - name: Set app icon
         run: |
-          npm install -D @capacitor/assets
-          mkdir -p assets
-          cp icon-512.png assets/icon-only.png
-          cp icon-512.png assets/icon-foreground.png
-          cp icon-512.png assets/icon-background.png
-          npx capacitor-assets generate --android
-          npx cap sync android
+          pip install pillow
+          python3 << 'PY'
+          from PIL import Image
+          import os
+          icon = Image.open('zawi-icon-512.png').convert('RGBA')
+          sizes = {
+              'mipmap-mdpi': 48,
+              'mipmap-hdpi': 72,
+              'mipmap-xhdpi': 96,
+              'mipmap-xxhdpi': 144,
+              'mipmap-xxxhdpi': 192,
+          }
+          fg_sizes = {
+              'mipmap-mdpi': 108,
+              'mipmap-hdpi': 162,
+              'mipmap-xhdpi': 216,
+              'mipmap-xxhdpi': 324,
+              'mipmap-xxxhdpi': 432,
+          }
+          base = 'android/app/src/main/res'
+          for folder, size in sizes.items():
+              path = os.path.join(base, folder)
+              os.makedirs(path, exist_ok=True)
+              img = icon.resize((size, size))
+              img.save(os.path.join(path, 'ic_launcher.png'))
+              img.save(os.path.join(path, 'ic_launcher_round.png'))
+          for folder, size in fg_sizes.items():
+              path = os.path.join(base, folder)
+              img = icon.resize((size, size))
+              img.save(os.path.join(path, 'ic_launcher_foreground.png'))
+              img.save(os.path.join(path, 'ic_launcher_background.png'))
+          print('Icon imewekwa')
+          PY
 
       - name: Build APK
         run: |
