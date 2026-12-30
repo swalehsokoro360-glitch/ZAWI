@@ -27,10 +27,19 @@ jobs:
 
       - name: Install Capacitor
         run: npm install
-
       - name: Add Android
         run: |
           npx cap add android
+          npx cap sync android
+
+      - name: Set app icon
+        run: |
+          npm install -D @capacitor/assets
+          mkdir -p assets
+          cp icon-512.png assets/icon-only.png
+          cp icon-512.png assets/icon-foreground.png
+          cp icon-512.png assets/icon-background.png
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Build APK
